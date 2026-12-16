@@ -13,7 +13,8 @@ class InfiniteWalkCarousel {
 
     this.currentPos = 0;
     this.targetPos = 0;
-    this.lastDetentIndex = 0;
+    this.activeExpandedIndex = 0;
+    this.hasArmedNextClick = false;
 
     this.isDragging = false;
     this.dragStartX = 0;
@@ -67,9 +68,15 @@ class InfiniteWalkCarousel {
   render(force = false) {
     const { centerScale, pitch, centerExtraHalf } = this.getMetrics();
     const baseIndex = Math.round(this.currentPos);
+    const nearestDist = Math.abs(this.currentPos - baseIndex);
 
-    if (!force && baseIndex !== this.lastDetentIndex) {
-      this.lastDetentIndex = baseIndex;
+    if (nearestDist > 0.22) {
+      this.hasArmedNextClick = true;
+    }
+
+    if (!force && this.hasArmedNextClick && nearestDist <= 0.14 && baseIndex !== this.activeExpandedIndex) {
+      this.activeExpandedIndex = baseIndex;
+      this.hasArmedNextClick = false;
       soundEngine.playCarouselClick();
       if (this.isDetailOpen) {
         this.updateDetailContent(this.mod(baseIndex, WALK_FRAMES.length), true);
